@@ -3,7 +3,7 @@
 .story{left:var(--margin);text-align:left;top:46%;translate:0 -50%;width:46%}
 .story small{justify-content:flex-start}
 .story small b:before{content:'';width:32px;height:2px;background:var(--red);margin-right:14px}
-.story h3{font-size:min(5.1vw,8.1cqh);line-height:1.04;letter-spacing:.005em;margin:3.4cqh 0 2.4cqh}
+.story h3{font-size:min(3.75vw,6.2cqh,52px);line-height:1.09;letter-spacing:.005em;margin:3.4cqh 0 2.4cqh}
 .story p{font:400 clamp(16px,1.27vw,24px)/1.46 Roboto;color:#ddd;max-width:40ch;margin:0 0 3.5cqh}
 .story .read{margin:0}
 
@@ -37,7 +37,7 @@
  .home-news .item:first-child{--cy:39%;--cx:50%;--plane:min(167vw,142cqh)}
  .home-news .slides .item .backdrop:after{background:linear-gradient(#000 14%,transparent 34%,transparent 44%,#000e 59%,#000 73%)}
  .story{top:55%;width:89%;translate:none}
- .story h3{font-size:min(9.3vw,4.8cqh);margin:2cqh 0;line-height:1.06}
+ .story h3{font-size:min(7.4vw,4cqh,36px);margin:2cqh 0;line-height:1.1}
  .story p,.dots img,.dots span{display:none}
  .controls .dots{width:33%;gap:4px}
  .controls .dots button:before,.controls .dots button:after{top:50%;background:#fff4}
@@ -215,3 +215,9 @@ header .brand{grid-template-rows:minmax(0,1fr)}
  .compact-nav header #nav.open{row-gap:5px}
  .compact-nav header:has(#nav.open) .brand{height:calc(4 * var(--row) + 15px)}
 }
+
+/* Keep title sizes bounded on wide screens. */
+.about h1{font-size:clamp(26px,3.35vw,46px);line-height:1.08}
+.news>h1,.explain>h1{font-size:clamp(24px,2.7vw,40px);line-height:1.08}
+main h2{font-size:clamp(21px,2.35vw,34px);line-height:1.09}
+.fleet-foot h2{font-size:clamp(27px,3vw,44px);line-height:1.03}
