@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+ <line x2="100%" y1=".5" y2=".5" stroke="#525252"/>
+ <line x2="100%" y1="100%" y2="100%" transform="translate(0 -2.5)" stroke="#464646"/>
+ <line x2="100%" y1="100%" y2="100%" transform="translate(0 -1)" stroke="#080808" stroke-width="2"/>
+</svg>
