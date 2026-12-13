@@ -2,7 +2,7 @@
 // To add a post: copy one block, give it a new id and put it at the top.
 // All texts below are drafts based on the company presentation and need approval by Heavytech.
 const posts = [
-  {id:'lleida',date:'July 23, 2026',title:'Heavytech expands its Base Maintenance capabilities',image:'assets/news/118.jpg',
+  {id:'lleida',date:'July 23, 2026',title:'Heavytech expands its Base Maintenance capabilities',image:'assets/news/lleida-03.webp',
     lead:'Lleida-Alguaire is the next step in our long-term growth.',
     sections:[
       ['One hangar today','The first hangar in Lleida takes up to four narrow-body aircraft or one wide-body aircraft.'],
@@ -43,17 +43,19 @@ const posts = [
 
 const $ = s => document.querySelector(s)
 const arrow = '<svg aria-hidden="true" class="ne"><use href="#arrow"/></svg>'
-const card = post => '<article class="post"><a href="#'+post.id+'"><img src="'+post.image+'" alt="" loading="lazy"><small>'+post.date+'</small><h3>'+post.title+'</h3><span class="cta">Read '+arrow+'</span></a></article>'
+const WORD = {lleida:'expands',hla:'joins',network:'across',structural:'repair',europe:'Europe',event:'event'}
+const mark = post => post.title.replace(WORD[post.id],'<em>$&</em>')
+const card = post => '<article class="post"><a href="#'+post.id+'"><img src="'+post.image+'" alt="" loading="lazy"><small>'+post.date+'</small><h3>'+mark(post)+'</h3><span class="cta">Read '+arrow+'</span></a></article>'
 const draft = '<p class="draft">Draft text, awaiting approval.</p>'
 const info = post => '<p class="draft">'+post.date+(post.meta?' · '+post.meta:'')+'</p>'
 
 function render() {
   const post=posts.find(item=>item.id===location.hash.slice(1))
   $('#news').innerHTML=post
-    ? '<a class="text-link" href="#">← Back to news</a><div class="article"><h1>'+post.title+'</h1>'+info(post)+(post.final?'':draft)+'<img src="'+post.image+'" alt=""><p class="lead">'+post.lead+'</p>'
+    ? '<a class="text-link" href="#">← Back to news</a><div class="article"><h1>'+mark(post)+'</h1>'+info(post)+(post.final?'':draft)+'<img src="'+post.image+'" alt=""><p class="lead">'+post.lead+'</p>'
       +post.sections.map(([title,text])=>'<h3>'+title+'</h3><p>'+text+'</p>').join('')
       +'</div><h2>Further Reading<em>.</em></h2><div class="posts">'+posts.filter(item=>item!==post).slice(0,3).map(card).join('')+'</div>'
-    : '<h1>News &amp; updates<br>from Heavytech<em>.</em></h1><div class="posts">'+posts.map(card).join('')+'</div>'
+    : '<h1>News &amp; updates<br>from <em>Heavytech.</em></h1><div class="posts">'+posts.map(card).join('')+'</div>'
   document.title=(post?post.title:'News')+' | Heavytech MRO'
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})

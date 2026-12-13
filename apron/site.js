@@ -107,6 +107,35 @@ function setService(key) {
   if(!item.open)item.open=true
   $('#photo').src='apron/'+key+'.webp'
   $('#caption').textContent=match[2]
+  showServiceClip(key)
+}
+// Base Maintenance: zamiast zdjecia film (klatki 200-219, 265-299, 382-417 z heavy3, tempo 100%, w petli)
+let serviceClip=null
+function showServiceClip(key){
+  if(!serviceClip){
+    serviceClip=document.createElement('video')
+    serviceClip.muted=true
+    serviceClip.playsInline=true
+    serviceClip.loop=true
+    serviceClip.preload='metadata'
+    serviceClip.poster='assets/services-base.jpg'
+    serviceClip.src='assets/services-base.mp4?v=4'
+    serviceClip.setAttribute('aria-hidden','true')
+    $('#photo').after(serviceClip)
+    new IntersectionObserver(([entry])=>{
+      serviceClip.dataset.seen=entry.isIntersecting?'1':''
+      if(entry.isIntersecting)playServiceClip()
+      else serviceClip.pause()
+    },{threshold:.4}).observe($('#photo').parentElement)
+  }
+  serviceClip.hidden=key!=='base'
+  if(serviceClip.hidden)serviceClip.pause()
+  else playServiceClip()
+}
+function playServiceClip(){
+  if(serviceClip.hidden || !serviceClip.dataset.seen || matchMedia('(prefers-reduced-motion:reduce)').matches)return
+  serviceClip.currentTime=0
+  serviceClip.play().catch(()=>{})
 }
 services.forEach(([key,name,caption,body],i)=>{
   const item=document.createElement('details')

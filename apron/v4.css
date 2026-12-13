@@ -221,3 +221,39 @@ header .brand{grid-template-rows:minmax(0,1fr)}
 .news>h1,.explain>h1{font-size:clamp(24px,2.7vw,40px);line-height:1.08}
 main h2{font-size:clamp(21px,2.35vw,34px);line-height:1.09}
 .fleet-foot h2{font-size:clamp(27px,3vw,44px);line-height:1.03}
+
+/* wszystkie tytuly 40 px (na komputerze) */
+@media(min-width:761px){.about h1,.news>h1,.explain>h1,main h2,.fleet-foot h2,.home-news .story h3{font-size:40px}}
+
+/* stopka: telefony i e-mail 20 px, link pod nimi 14 px */
+.fleet-foot .big-link{font-size:20px}
+.fleet-foot .cta,.fleet-foot .text-link{font-size:14px}
+
+
+
+/* Lleida (slajd 1): lekkie przyciemnienie z lewej (pod tekstem), gora i dol */
+.home-news .slides .item:first-child .backdrop:after{background:linear-gradient(90deg,#000b,#0006 28%,transparent 55%),linear-gradient(black,transparent 22%,transparent 62%,#030303 92%)}
+/* Lleida: bez odbicia, zdjecie na cale tlo */
+.home-news .slides .lleida-hero .backdrop img{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center;translate:none;transform:none}
+
+/* Odwrocony trapez: srodkowa plytka szersza u gory (jak tarcza zwisajaca z gornej krawedzi), kafelki pochylone razem z nia */
+@media(min-width:1000px){
+ header .brand,.compact-nav header .brand{clip-path:polygon(0 0,100% 0,calc(100% - 2 * var(--cut)) 100%,calc(2 * var(--cut)) 100%)}
+ #nav>a:before,#nav #options:before,#nav #occ:before{transform:skewX(21deg)}
+ #nav>:nth-child(n+5):before,#nav #occ:before{transform:skewX(-21deg)}
+ .compact-nav header #nav>a:first-child:before{transform:none;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 100%,0 100%)}
+ .compact-nav header #nav #occ:before{transform:none;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%)}
+}
+@media(max-width:999px){
+ body:not(.compact-nav) header .brand,.compact-nav header:has(#nav.open) .brand{clip-path:polygon(0 0,100% 0,calc(100% - var(--taper)) 100%,var(--taper) 100%)}
+ header #nav>*{width:calc(100% - (3 - var(--n)) * var(--slice))}
+ header #nav #occ{width:100%}
+ header #nav>:nth-child(-n+4):before,header #nav #options:before{clip-path:polygon(0 0,calc(100% - var(--slice)) 0,100% 100%,0 100%)}
+ header #nav>:nth-child(n+5):before,header #nav #occ:before{clip-path:polygon(var(--slice) 0,100% 0,100% 100%,0 100%)}
+ header #nav>a:nth-child(-n+4),header #nav #options{padding-right:calc(var(--n) * var(--slice))}
+ header #nav>a:nth-child(n+5),header #nav #occ{padding-left:calc(var(--n) * var(--slice))}
+}
+/* logo w trapezie o 5% mniejsze */
+header .brand img{scale:.95}
+/* duza srodkowa plytka zostaje duza takze po przewinieciu (komputer) */
+@media(min-width:1000px){.compact-nav header .brand{--tile-h:clamp(86px,7.3vw,148px)}}
