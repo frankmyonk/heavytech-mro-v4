@@ -30,12 +30,12 @@ const lines = [lineFleet, jets('Line Maintenance')]
 const station = (code,city,country) => ({code,city,country,line:true,service:'Line Maintenance (HLA)',caps:lines})
 const places = [
   {code:'MAD',city:'Madrid',country:'Spain',service:'Base and Line Maintenance',caps:[...bases,...lines],
-    info:'2 hangars, 9 narrow-body lines. EASA, FAA, GACA, ISO 9001.'},
+    info:'2 hangars, 9 narrow-body lines.'},
   {code:'ILD',city:'Lleida-Alguaire',country:'Spain',service:'Base Maintenance',caps:bases,
     info:'1 hangar for 4 narrow-body or 1 wide-body aircraft. Two more hangars planned.'},
   {code:'BBU',city:'Bucharest',country:'Romania',service:'Base Maintenance',caps:[...bases,romaero],
-    info:'1 hangar, 4 narrow-body lines. EASA, UK, 2-reg.'},
-  {code:'CRA',city:'Craiova',country:'Romania',service:'Base Maintenance',caps:[...bases,romaero],info:'EASA, ISO 9001.'},
+    info:'1 hangar, 4 narrow-body lines.'},
+  {code:'CRA',city:'Craiova',country:'Romania',service:'Base Maintenance',caps:[...bases,romaero]},
   station('WAW','Warsaw','Poland'), station('KTW','Katowice','Poland'),
   station('BCN','Barcelona','Spain'), station('VLC','Valencia','Spain'), station('ALC','Alicante','Spain'),
   station('IBZ','Ibiza','Spain'), station('PMI','Palma de Mallorca','Spain'), station('AGP','Málaga','Spain'),
@@ -82,23 +82,14 @@ $('#close').onclick=()=>panel.close()
 panel.addEventListener('close',()=>$('#inside').replaceChildren())
 panel.addEventListener('click',e=>{
   if(e.target.closest('a[href^="#"]')) {
-    if(drawer.open)drawer.close()
+
     panel.close()
   }
   if(e.target!==panel)return
   const r=panel.getBoundingClientRect()
   if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)panel.close()
 })
-$('#approvals').onclick=()=>openPanel(`
-  <div class="copy">
-    
-    <h2 id="dialog-title">Approvals<em>.</em></h2>
-    <dl><dt>EASA Part-145</dt><dd>Aircraft maintenance, including HLA line maintenance under ES.145.165.</dd>
-    <dt>Part-21G &amp; Part-21J</dt><dd>Production and design organisation approvals.</dd>
-    <dt>EASA Part-147</dt><dd>Aircraft maintenance training.</dd></dl>
-    <p>Approval scope varies by station and aircraft type. Contact us for the relevant documentation.</p>
-    <a class="cta" href="#contact">Contact our team ${arrow}</a>
-  </div>`,true)
+
 
 function setService(key) {
   const match=services.find(row=>row[0]===key)
@@ -186,7 +177,7 @@ function showMap(name) {
 }
 function find() {
   if(picked>=0 && (kind!=='all'||$('#model').value)) {
-    stopFleetClip()
+    cards.forEach(cancelPreview)
     picked=-1
     $('#answer').hidden=true
     all('[data-sector]').forEach(btn=>{btn.classList.remove('dim');btn.setAttribute('aria-pressed','false')})
@@ -212,13 +203,14 @@ function find() {
       const items=scope[kindOf({service:name})]
       return '<h4 class="cat">'+name+':</h4><p class="scope">'+items.map(x=>'<a href="scope.html#'+anchor(x)+'">'+x+'</a>').join('')+'</p>'
     }).join('')
-    const body=(place.info?'<p class="info">'+place.info+'</p>':'')+groups.map(block).join('')+work
+    const body=certificationBlock(place.code,place.city,place.line)+(place.info?'<p class="info">'+place.info+'</p>':'')+groups.map(block).join('')+work
       +(place.line && caps.length?'<p>Capability of the HLA line network. Ask us to confirm your type at this airport.</p>'+confirm:'')
     return '<details id="at-'+(place.code||'partner')+'" name="place"><summary><b>'+(place.code||'RO')+'</b><span>'+place.city+', '+place.country+'<small>'+place.service+'</small></span>'+icon('plus')+'</summary>'+body+'</details>'
   }
   const main=found.filter(place=>!place.line), line=found.filter(place=>place.line)
   $('#results').innerHTML=main.map(card).join('')
     +(line.length?'<h3>Line maintenance stations</h3>'+line.map(card).join(''):'')
+  searchStations()
   const note=$('#note')
   if(filter==='cargo') note.innerHTML='Passenger-to-freighter conversion: seat removal, cargo door installation, cargo loading system and certification. Ask us where your project can be done.'+confirm
   else if(filter==='private') note.innerHTML='Line and base maintenance, inspections, avionics, interior refurbishment, hangarage and pre-purchase inspections for business aviation.'+confirm
@@ -237,18 +229,32 @@ function find() {
   })
   $('#tile').innerHTML=found.length?'<p class="hint">Choose a point on the map.</p>':''
   $('.map-side').classList.toggle('no-match',!found.length)
-  $('.station-list').hidden=!found.length
-  $('.station-list').firstChild.textContent='View locations ('+found.length+') '
+  $('a.station-list').hidden=!found.length
+  $('a.station-list').firstChild.textContent='View locations ('+found.length+') '
   if(!found.length) $('#tile').innerHTML='<p class="hint">No confirmed locations for this selection.</p>'
+}
+function refreshModels(keepSelection){
+  const select=$('#model')
+  const previous=select.value
+  const caps=places.flatMap(place=>place.caps).filter(cap=>filter==='all'||cap.category===filter)
+  const supported=type=>new Set(caps.filter(cap=>kindOf(cap)===type).flatMap(cap=>cap.models))
+  const base=supported('base'), line=supported('line')
+  const list=filter==='military' ? models.military : [...new Set(caps.flatMap(cap=>cap.models))].filter(name=>
+    kind==='base'?base.has(name):kind==='line'?line.has(name):base.has(name)&&line.has(name)
+  ).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+  select.replaceChildren(new Option(list.length?'All models':'All aircraft in this category',''),...list.map(name=>new Option(name,name)))
+  select.disabled=!list.length
+  if(keepSelection && list.includes(previous))select.value=previous
 }
 function setKind(key) {
   kind=key
+  refreshModels(true)
   all('[data-kind]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.kind===key)))
   find()
 }
 function setFilter(key) {
   if(picked>=0 && categories[picked]!==key){
-    stopFleetClip()
+    cards.forEach(cancelPreview)
     picked=-1
     $('#answer').hidden=true
     all('[data-sector]').forEach(btn=>{btn.classList.remove('dim');btn.setAttribute('aria-pressed','false')})
@@ -257,15 +263,11 @@ function setFilter(key) {
   $('#kinds').hidden=key==='military'
   kind='all'
   all('[data-kind]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.kind==='all')))
-  all('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===key)))
-  const list=key==='all' ? [...models.passenger,...models.military] : models[key]
-  $('#model').innerHTML='<option value="">'+(list.length?'All models':'All aircraft in this category')+'</option>'+list.map(x=>'<option>'+x+'</option>').join('')
-  $('#model').disabled=!list.length
+  refreshModels(false)
   showMap('europe')
   find()
 }
 all('[data-kind]').forEach(btn=>btn.onclick=()=>setKind(btn.dataset.kind))
-all('[data-filter]').forEach(btn=>btn.onclick=()=>setFilter(btn.dataset.filter))
 all('[data-map]').forEach(btn=>btn.onclick=()=>showMap(btn.dataset.map))
 all('[data-point]').forEach(btn=>btn.onclick=()=>{
   const item=document.getElementById('at-'+btn.dataset.point)
@@ -278,42 +280,16 @@ function mark() {
   all('[data-point]').forEach(el=>el.classList.toggle('selected',el.dataset.point===code))
   all('[data-city]').forEach(el=>el.classList.toggle('selected',el.dataset.city===code))
 }
-// A location opens in a pop-up that grows out of its row in the list
-let origin=null
-const calm=matchMedia('(prefers-reduced-motion:reduce)')
-const nativeClose=panel.close.bind(panel)
-function fromRow() {
-  const row=(origin.querySelector('summary') || origin).getBoundingClientRect(), box=panel.getBoundingClientRect()
-  const x=row.left+row.width/2-box.left-box.width/2, y=row.top+row.height/2-box.top-box.height/2
-  return {transform:'translate('+x+'px,'+y+'px) scale('+row.width/box.width+','+row.height/box.height+')',opacity:.3}
+function showPlace(item){
+  if(!item)return
+  stationSection.hidden=false
+  $('#station-search').value=''
+  stationsOpen=true
+  searchStations()
+  item.open=true
+  item.querySelector('summary').focus({preventScroll:true})
+  item.scrollIntoView({block:'start'})
 }
-function showPlace(item,from) {
-  const body=[...item.children].filter(el=>el.tagName!=='SUMMARY').map(el=>el.outerHTML).join('')
-  const name=item.querySelector('summary span').childNodes[0].textContent
-  const code=item.querySelector('summary b').textContent
-  const service=item.querySelector('summary small').textContent
-  openPanel('<div class="copy"><p class="tag"><b>'+code+'</b>'+service+'</p><h2 id="dialog-title">'+name+'<em>.</em></h2>'+body+'</div>',true)
-  origin=from || item
-  panel.classList.add('place')
-  item.classList.add('chosen')
-  mark()
-  if(!calm.matches) panel.animate([fromRow(),{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'})
-}
-function forget() {
-  panel.classList.remove('place','closing')
-  origin=null
-  const kept=$('#tile article')?.dataset.item
-  all('#results details').forEach(el=>el.classList.toggle('chosen',el.id===kept))
-  mark()
-}
-panel.close=()=>{
-  if(!origin || calm.matches) return nativeClose()
-  if(panel.classList.contains('closing')) return
-  panel.classList.add('closing')
-  panel.animate([{transform:'none',opacity:1},fromRow()],{duration:300,easing:'cubic-bezier(.4,0,.7,1)'}).onfinish=()=>nativeClose()
-}
-panel.addEventListener('cancel',e=>{e.preventDefault();panel.close()})
-panel.addEventListener('close',forget)
 function showTile(item) {
   all('#results details').forEach(el=>el.classList.toggle('chosen',el===item))
   const code=item.querySelector('summary b').textContent
@@ -326,25 +302,59 @@ function showTile(item) {
   if($('#tile').getBoundingClientRect().bottom>innerHeight) $('#tile').scrollIntoView({block:'nearest'})
   mark()
 }
-// The full list of locations slides out from the Locations link in the menu
-const drawer=$('#drawer')
-function openList() {
-  if(!$('#results details'))setFilter('all')
-  if(!drawer.open) drawer.showModal()
+const stationToggle=$('#more-stations'), stationSection=$('#list')
+let stationsOpen=location.hash==='#list', stationsManual=false,stationY=scrollY
+function searchStations(){
+  const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  const term=normalize($('#station-search').value.trim())
+  const rows=all('#results details')
+  const matches=rows.filter(row=>normalize(row.querySelector('summary').textContent).includes(term))
+  const full=stationsOpen||!!term||matches.length<=4
+  const shown=full?matches:matches.slice(0,4)
+  for(const row of rows)row.hidden=!shown.includes(row)
+  const heading=$('#results h3')
+  if(heading)heading.hidden=!shown.some(row=>row.matches('h3 ~ details'))
+  $('#station-count').textContent=matches.length?matches.length+(matches.length===1?' location':' locations'):'No matching locations'
+  stationToggle.hidden=!!term||matches.length<=4
+  expand(stationToggle,full)
+  stationToggle.querySelector('span').textContent=full?'Show fewer':'All '+matches.length+' locations'
 }
-$('#drawer-close').onclick=()=>drawer.close()
-drawer.addEventListener('click',e=>{
-  if(e.target===drawer && e.clientX<drawer.getBoundingClientRect().left) drawer.close()
-  if(e.target.closest('a[href^="#"]')) drawer.close()
-})
-all('a[href="#list"]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openList()}))
-
-$('#results').addEventListener('click',e=>{
-  const row=e.target.closest('summary')
-  if(!row) return
-  e.preventDefault()
-  showPlace(row.parentElement)
-})
+function revealStations(){
+  stationsOpen=true
+  stationsManual=false
+  searchStations()
+}
+stationToggle.onclick=()=>{
+  stationsManual=true
+  stationsOpen=!stationsOpen
+  searchStations()
+  if(!stationsOpen)stationSection.scrollIntoView({block:'start'})
+}
+addEventListener('scroll',()=>{
+  if(stationSection.hidden)return
+  const down=scrollY>stationY
+  stationY=scrollY
+  const top=stationSection.getBoundingClientRect().top
+  if(top>innerHeight && !stationSection.contains(document.activeElement)){
+    stationsManual=false
+    if(stationsOpen){stationsOpen=false;searchStations()}
+  }else if(down&&!stationsManual&&!stationsOpen&&top<innerHeight*.28&&top>-100)revealStations()
+},{passive:true})
+$('#station-search').oninput=searchStations
+all('a[href="#list"]').forEach(link=>link.addEventListener('click',()=>{
+  stationSection.hidden=false
+  $('#station-search').value=''
+  revealStations()
+}))
+function resetStations(){
+  stationsOpen=true
+  $('#station-search').value=''
+  setFilter('all')
+}
+$('#reset-stations').onclick=resetStations
+stationSection.hidden=location.hash!=='#list'
+addEventListener('hashchange',()=>{if(location.hash==='#list'){stationSection.hidden=false;revealStations();stationSection.scrollIntoView()}})
+$('#approvals').addEventListener('click',resetStations)
 all('.es-hit').forEach(shape=>{
   shape.onclick=()=>showMap(shape.dataset.view)
   shape.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showMap(shape.dataset.view)}}
@@ -371,48 +381,83 @@ function showAnswer(category) {
   all('[data-open]').forEach(btn=>btn.onclick=()=>showPlace($('#at-'+btn.dataset.open),btn))
 }
 let picked=-1
-let activeClip=null
-function stopFleetClip(){
-  if(!activeClip)return
-  const video=activeClip
-  activeClip=null
+const fleetClips=new Map()
+function stopFleetClip(btn){
+  const video=fleetClips.get(btn)
+  if(!video)return
+  fleetClips.delete(btn)
+  btn.classList.remove('previewing')
   video.pause()
   video.remove()
   video.removeAttribute('src')
   video.load()
 }
 function playFleetClip(btn){
-  if(!btn.dataset.clip)return
+  if(!btn.dataset.clip || fleetClips.has(btn))return
   const video=document.createElement('video')
-  activeClip=video
-  video.muted=true
+  fleetClips.set(btn,video)
+  btn.classList.add('previewing')
+  video.defaultMuted=video.muted=true
   video.playsInline=true
   video.setAttribute('aria-hidden','true')
   video.onplaying=()=>video.classList.add('playing')
-  const finish=()=>{if(activeClip===video)stopFleetClip()}
+  const finish=()=>{if(fleetClips.get(btn)===video)stopFleetClip(btn)}
   video.onended=video.onerror=finish
   btn.querySelector('img').after(video)
   video.src=btn.dataset.clip
   video.defaultPlaybackRate=video.playbackRate=7
   video.play().catch(finish)
 }
-let previewCard=null
-function previewFleetCard(btn){
-  if(btn===previewCard)return
-  previewCard?.classList.remove('previewing')
-  stopFleetClip()
-  previewCard=btn
-  if(!btn)return
-  btn.classList.add('previewing')
-  playFleetClip(btn)
+const touchFleet=matchMedia('(hover:none), (pointer:coarse), (max-width:760px)')
+const visibleCards=new Set()
+const pendingClips=new Map()
+const cards=all('#aircraft button[data-clip]')
+function cancelPreview(btn){
+  clearTimeout(pendingClips.get(btn))
+  pendingClips.delete(btn)
+  stopFleetClip(btn)
 }
-document.addEventListener('pointermove',event=>{
-  if(event.pointerType==='mouse')previewFleetCard(event.target.closest('#aircraft button[data-clip]'))
-},{passive:true})
-document.addEventListener('pointerleave',()=>previewFleetCard(null))
-window.addEventListener('scroll',()=>{
-  if(previewCard && !previewCard.matches(':hover'))previewFleetCard(null)
-},{passive:true})
+function schedulePreview(btn){
+  if(!touchFleet.matches || document.hidden || pendingClips.has(btn))return
+  const delay=cards.indexOf(btn)%2*220
+  pendingClips.set(btn,setTimeout(()=>{
+    pendingClips.delete(btn)
+    playFleetClip(btn)
+  },delay))
+}
+const fleetObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    const btn=entry.target
+    if(entry.intersectionRatio>=.5 && !visibleCards.has(btn)){
+      visibleCards.add(btn)
+      schedulePreview(btn)
+    }else if(entry.intersectionRatio<.05){
+      visibleCards.delete(btn)
+      cancelPreview(btn)
+    }
+  }
+},{threshold:[0,.05,.5]})
+cards.forEach(btn=>{
+  fleetObserver.observe(btn)
+  btn.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse' && !touchFleet.matches)playFleetClip(btn)
+  })
+  btn.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse' && !touchFleet.matches)stopFleetClip(btn)
+  })
+  btn.addEventListener('click',()=>{
+    if(touchFleet.matches && !fleetClips.has(btn)){
+      cancelPreview(btn)
+      playFleetClip(btn)
+    }
+  })
+})
+function refreshPreviews(){
+  cards.forEach(cancelPreview)
+  visibleCards.forEach(schedulePreview)
+}
+touchFleet.addEventListener('change',refreshPreviews)
+document.addEventListener('visibilitychange',refreshPreviews)
 all('[data-sector]').forEach((btn,i)=>btn.onclick=()=>{
   picked=picked===i ? -1 : i
   all('[data-sector]').forEach((other,k)=>{other.classList.toggle('dim',picked>=0 && k!==picked);other.setAttribute('aria-pressed',String(k===picked))})
@@ -422,18 +467,48 @@ all('[data-sector]').forEach((btn,i)=>btn.onclick=()=>{
   $('#answer').scrollIntoView({block:'nearest'})
 })
 setFilter('all')
-if(location.hash==='#list') {$('#locations').scrollIntoView();openList()}
+
 clients.forEach(([file,label],i)=>{
   const box=document.createElement('div')
   const ext=['swiftair','lufthansa-aviation'].includes(file)?'png':'svg'
   box.innerHTML=`<img alt="${label}" loading="lazy" src="apron/logos/${file}.${ext}">`
-  box.hidden=i>=6
   $('#operator-list').append(box)
 })
-$('#all').onclick=()=>{
-  const open=$('#operator-list').classList.toggle('open')
-  expand($('#all'),open)
-  $('#all span').textContent=open?'Show fewer':'All clients'
-  all('#operator-list div').forEach((el,i)=>el.hidden=i>=6&&!open)
-}
-
+;(()=>{
+  const section=$('#certifications'), toggle=$('#show-approvals')
+  const panels=all('#approval-list dl').map(list=>{
+    const panel=document.createElement('div')
+    panel.className='approval-extra'
+    const extra=document.createElement('dl')
+    extra.append(...Array.from(list.children).slice(4))
+    panel.append(extra)
+    list.after(panel)
+    return panel
+  })
+  let open=false,manual=false,previous=scrollY
+  function show(value){
+    open=value
+    section.classList.toggle('expanded',open)
+    panels.forEach(panel=>panel.inert=!open)
+    expand(toggle,open)
+    toggle.querySelector('span').textContent=open?'Show fewer':'All certifications'
+  }
+  toggle.hidden=false
+  show(location.hash==='#certifications')
+  all('a[href="#certifications"]').forEach(a=>a.addEventListener('click',()=>show(true)))
+  toggle.onclick=()=>{
+    manual=true
+    show(!open)
+    if(!open)section.scrollIntoView({block:'start'})
+  }
+  addEventListener('hashchange',()=>{if(location.hash==='#certifications')show(true)})
+  addEventListener('scroll',()=>{
+    const down=scrollY>previous
+    previous=scrollY
+    const top=section.getBoundingClientRect().top
+    if(top>innerHeight && !section.contains(document.activeElement)){
+      manual=false
+      if(open)show(false)
+    }else if(!manual&&!open&&down&&top<innerHeight*.28&&top>-100)show(true)
+  },{passive:true})
+})()

@@ -180,7 +180,7 @@ header nav>:nth-child(8){grid-column:9}
 .fleet button:hover .ne{transform:rotate(0)}
 .fleet .ne,.text-link svg{transition:transform .3s}
 .text-link:hover svg{transform:translate(4px,-3px) rotate(-45deg)}
-#services,#about~#clients,.about .band{background:linear-gradient(118deg,#4d4d4d,#383838 62%,#292929)}
+#services,#clients,.about .band{background:linear-gradient(118deg,#4d4d4d,#383838 62%,#292929)}
 #services summary span{display:none}
 #services summary:hover,#services details[open] summary,#services .text-link:hover{color:white}
 #rows details[open]{border-top:2px solid var(--red)}
@@ -191,7 +191,7 @@ header nav>:nth-child(8){grid-column:9}
 .company img,.two img{filter:grayscale(1)}
 #operator-list div{transition:transform .35s}
 #operator-list div:hover{transform:translateY(-5px)}
-#about~#clients #operator-list div{background:#080808}
+#clients #operator-list div{background:#080808}
 #contact{position:relative;overflow:hidden}
 #contact:before{content:'';position:absolute;pointer-events:none;inset:0;background:radial-gradient(ellipse 52% 80% at 0% 0%,#d5000b28,transparent)}
 #contact .wrap{position:relative}

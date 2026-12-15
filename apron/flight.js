@@ -61,7 +61,7 @@
   const items=each('.item'), steps=each('[data-go]'), play=one('.play')
   let current=0, elapsed=0, timer, last=0, visible=true, playing=!reduced.matches, focusPause=false
   const period=10500
-  const sections=[['#locations','[href="#list"]'],['#fleet-title','[href="#fleet-title"]'],['#services','#options'],['#about','[href="about.html"]'],['#clients','[href="#clients"]'],['#contact','#occ']]
+  const sections=[['#fleet-title','[href="#fleet-title"]'],['#services','#options'],['#locations','[href="#locations"]'],['#certifications','#cert-menu'],['#about','[href="about.html"]'],['#contact','#occ']]
   function section(){
     const match=sections.filter(([id])=>one(id).getBoundingClientRect().top<=innerHeight*.38).pop()
     for(const entry of sections)nav.querySelector(entry[1]).classList.toggle('active',entry===match)

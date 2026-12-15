@@ -48,3 +48,32 @@ matchMedia('(max-width:1099px)').addEventListener('change',()=>menu(false))
 
 })()
 
+
+function approvalLink(scope,name,label){
+  const file=approvalFiles[scope]?.[name]
+  const link=document.createElement('a')
+  link.className='approval-link'
+  if(file && /^[^/]+[.]pdf$/i.test(file)){
+    link.href='certificates/'+encodeURIComponent(file)
+    link.target='_blank'
+    link.rel='noopener'
+    link.textContent=label+' PDF ↗'
+  }else{
+    link.href='mailto:commercial@heavytechmro.com?subject='+encodeURIComponent('Certificate request – '+scope+' – '+name)
+    link.textContent=label+' · Request PDF ↗'
+  }
+  link.setAttribute('aria-label',name+' – '+scope+' – '+link.textContent)
+  return link
+}
+document.querySelectorAll('.approval-grid dt').forEach(term=>{
+  const name=term.textContent.trim()
+  const group=term.closest('div').querySelector('h3').textContent
+  const scopes=group.startsWith('Base')?Object.keys(approvalFiles).filter(k=>k.length===3 && Object.hasOwn(approvalFiles[k],name)):[group.startsWith('Line')?'Network':'Group']
+  for(const scope of scopes)term.nextElementSibling.append(approvalLink(scope,name,scope))
+})
+function certificationBlock(code,city,line){
+  const scope=line?'Network':code
+  const names=line?['EASA Part-145']:Object.keys(approvalFiles[scope]||{})
+  const links=names.map(name=>approvalLink(scope,name,line?'HLA network · ES.145.165':name).outerHTML).join('')
+  return '<div class="cert-block"><b>Certifications</b>'+(links||approvalLink(code,'Local approvals','Local approvals').outerHTML)+'</div>'
+}

@@ -8,10 +8,11 @@
   <link rel="icon" href="assets/plane.svg">
   <link rel="stylesheet" href="apron/site.css">
   <link rel="stylesheet" href="apron/flight.css">
-  <link rel="stylesheet" href="apron/v4.css?v=typography2">
-  <script defer src="apron/flight.js"></script>
-  <script defer src="apron/menu.js"></script>
-  <script defer src="apron/clients.js"></script>
+  <link rel="stylesheet" href="apron/v4.css?v=network5">
+  <script defer src="apron/flight.js?v=network5"></script>
+  <script defer src="certificates/files.js"></script>
+  <script defer src="apron/menu.js?v=inline1"></script>
+  <script defer src="apron/clients.js?v=scroll2"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
@@ -28,13 +29,13 @@
   <nav id="nav" aria-label="Main">
     <a href="news.html">News</a>
     <a href="index.html#aircraft">Aircraft</a>
+    <a href="index.html#locations">Locations</a>
+    <a id="cert-menu" href="index.html#certifications">Certificates</a>
     <div class="drop">
       <button id="options" aria-expanded="false" aria-controls="choices">Services <svg><use href="#down"/></svg></button>
       <div id="choices" hidden></div>
     </div>
-    <a href="index.html#list">Locations</a>
-    <a href="index.html#clients">Clients</a>
-    <a href="training.html">Training</a>
+    <a href="career.html">Career</a>
     <a href="about.html" aria-current="page">About us</a>
     <button id="occ" aria-haspopup="dialog">Contact us<span><svg><use href="#headset"/></svg> AOG 24/7</span></button>
   </nav>
@@ -81,7 +82,7 @@
   </ul>
 </div></section>
 <section class="wrap pad clients" id="about-clients">
-  <h2><em>Trusted</em> by leading<br>aviation brands<em>.</em></h2>
+  <h2>We maintain<br><em>Their trust.</em></h2>
   <p>Experience supporting airlines and aviation operators across international markets</p>
   <ul class="logo-row" id="client-logos" aria-label="Clients"><li><img src="apron/logos/aegean-airlines.svg" alt="Aegean Airlines" loading="lazy"></li><li><img src="apron/logos/air-algerie.svg" alt="Air Algerie" loading="lazy"></li><li><img src="apron/logos/asl-airlines-belgium.svg" alt="Asl Airlines Belgium" loading="lazy"></li><li><img src="apron/logos/asl-airlines-france.svg" alt="Asl Airlines France" loading="lazy"></li><li><img src="apron/logos/asl-airlines.svg" alt="ASL Airlines Ireland" loading="lazy"></li><li><img src="apron/logos/avolon.svg" alt="Avolon" loading="lazy"></li><li><img src="apron/logos/binter-canarias.svg" alt="Binter Canarias" loading="lazy"></li><li><img src="apron/logos/brussels-airlines.svg" alt="Brussels Airlines" loading="lazy"></li><li><img src="apron/logos/discover-airlines.svg" alt="Discover Airlines" loading="lazy"></li><li><img src="apron/logos/el-al.svg" alt="El Al" loading="lazy"></li><li><img src="apron/logos/etihad-airways.svg" alt="Etihad Airways" loading="lazy"></li><li><img src="apron/logos/eurowings.svg" alt="Eurowings" loading="lazy"></li><li><img src="apron/logos/gulf-air.svg" alt="Gulf Air" loading="lazy"></li><li><img src="apron/logos/heston-airlines.svg" alt="Heston Airlines" loading="lazy"></li><li><img src="apron/logos/hi-fly.svg" alt="Hi Fly" loading="lazy"></li><li><img src="apron/logos/icelandair.svg" alt="Icelandair" loading="lazy"></li><li><img src="apron/logos/jettime.svg" alt="Jettime" loading="lazy"></li><li><img src="apron/logos/klm.svg" alt="KLM" loading="lazy"></li><li><img src="apron/logos/kuwait-airways.svg" alt="Kuwait Airways" loading="lazy"></li><li><img src="apron/logos/lot-polish-airlines.svg" alt="LOT Polish Airlines" loading="lazy"></li><li><img src="apron/logos/lufthansa-aviation.png" alt="Lufthansa Aviation" loading="lazy"></li><li><img src="apron/logos/lufthansa.svg" alt="Lufthansa" loading="lazy"></li><li><img src="apron/logos/luxair.svg" alt="Luxair" loading="lazy"></li><li><img src="apron/logos/sas.svg" alt="SAS" loading="lazy"></li><li><img src="apron/logos/skyup-airlines.svg" alt="Skyup Airlines" loading="lazy"></li><li><img src="apron/logos/smartwings.svg" alt="Smartwings" loading="lazy"></li><li><img src="apron/logos/swiftair.png" alt="Swiftair" loading="lazy"></li><li><img src="apron/logos/tap-air-portugal.svg" alt="TAP Air Portugal" loading="lazy"></li><li><img src="apron/logos/transavia.svg" alt="Transavia" loading="lazy"></li><li><img src="apron/logos/tui-fly.svg" alt="TUI fly" loading="lazy"></li><li><img src="apron/logos/volotea.svg" alt="Volotea" loading="lazy"></li><li><img src="apron/logos/vueling.svg" alt="Vueling" loading="lazy"></li><li><img src="apron/logos/wizz-air.svg" alt="Wizz Air" loading="lazy"></li></ul>
   <button hidden class="text-link" id="show-clients" aria-controls="client-logos" aria-expanded="false">Show all <svg aria-hidden="true"><use href="#down"/></svg></button>
@@ -103,7 +104,7 @@
     </div>
   </div>
   <div class="mid">
-    <div><p>Talk to our team about your aircraft maintenance requirements</p><a class="cta" href="mailto:commercial@heavytechmro.com">Contact our sales team <svg class="ne"><use href="#arrow"/></svg></a></div>
+    <div><a class="cta" href="mailto:commercial@heavytechmro.com">Contact <svg class="ne"><use href="#arrow"/></svg></a></div>
     <div><ul><li><a href="https://www.facebook.com/share/GFkbTZjVQFTcB7ka/" rel="noopener">Facebook</a></li><li><a href="https://www.linkedin.com/company/heavytech-mro/" rel="noopener">LinkedIn</a></li></ul>
       <p class="address">Archiepiskopou Makariou III 49, Shop No. 1, 7104 Aradippou, Larnaca, Cyprus</p>
       <p class="address">Calle San Severo 26, Segunda Planta Izquierda, 28042 Madrid, Spain</p></div>
